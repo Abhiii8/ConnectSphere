@@ -1,0 +1,47 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Admin • ConnectSphere{% endblock %}</title>
+    <link rel="icon" href="{% static 'chatapp/CS3.png' %}">
+    <style>
+        :root{ --primary:#0d6efd; --bg:#f7f9fc; --card:#ffffff; --muted:#6c757d; --border:#e9ecef; }
+        *{ box-sizing:border-box; }
+        body{ margin:0; font-family:system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background:var(--bg); color:#111; display:flex; min-height:100vh; }
+        .sidebar{ width:260px; background:#fff; border-right:1px solid var(--border); padding:16px; position:sticky; top:0; height:100vh; }
+        .brand{ display:flex; align-items:center; gap:10px; font-weight:800; margin-bottom:12px; }
+        .brand img{ width:28px; height:28px; }
+        .nav a{ display:block; padding:10px 12px; text-decoration:none; color:#111; border-radius:8px; margin:4px 0; transition:background .15s ease; }
+        .nav a.active, .nav a:hover{ background:#0d6efd; color:#fff; }
+        .content{ flex:1; padding:20px; }
+        .card{ background:#fff; border:1px solid var(--border); border-radius:12px; padding:16px; }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="brand">
+            <img src="{% static 'chatapp/CS3.png' %}" alt="logo"/>
+            <div>ConnectSphere Admin</div>
+        </div>
+        <div class="nav">
+            <a href="/admin/" class="{% if request.path == '/admin/' %}active{% endif %}">Dashboard</a>
+            <a href="/admin/users/" class="{% if request.path|slice:':13' == '/admin/users/' %}active{% endif %}">Users</a>
+            <a href="/admin/conversations/" class="{% if request.path|slice:':20' == '/admin/conversations/' %}active{% endif %}">Conversations</a>
+            <a href="/admin/messages/" class="{% if request.path|slice:':16' == '/admin/messages/' %}active{% endif %}">Messages</a>
+            <a href="/admin/files/" class="{% if request.path|slice:':13' == '/admin/files/' %}active{% endif %}">Files</a>
+            <a href="/admin/calls/" class="{% if request.path|slice:':13' == '/admin/calls/' %}active{% endif %}">Calls</a>
+            <a href="/admin/message-search/" class="{% if request.path|slice:':22' == '/admin/message-search/' %}active{% endif %}">Message Search</a>
+            <a href="/admin/stats/" class="{% if request.path|slice:':13' == '/admin/stats/' %}active{% endif %}">System Stats</a>
+            <a href="/dj-admin/">Open Django Admin</a>
+            <a href="/home/">Back to App</a>
+        </div>
+    </aside>
+    <main class="content">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
+
+

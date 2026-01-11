@@ -1,0 +1,48 @@
+{% extends 'chatapp/base.html' %}
+{% load static %}
+
+{% block title %}Create Room - ConnectSphere{% endblock %}
+
+{% block content %}
+	<main class="page">
+		<div class="auth">
+			<div class="branding">
+				<h1 class="brand-title">Create New Room</h1>
+				<p class="brand-subtitle">Start a new conversation with your friends</p>
+			</div>
+
+			<div class="card">
+				{% if messages %}
+				<ul class="messages">
+					{% for message in messages %}
+					<li class="message {{ message.tags }}">{{ message }}</li>
+					{% endfor %}
+				</ul>
+				{% endif %}
+
+				<form method="post" class="room-form">
+					{% csrf_token %}
+					<div class="field">
+						<label for="room-name">Room Name</label>
+						<input id="room-name" name="name" type="text" placeholder="Enter room name" required>
+					</div>
+					
+					<div class="field">
+						<label for="room-description">Description (Optional)</label>
+						<textarea id="room-description" name="description" placeholder="Describe what this room is about..." rows="3"></textarea>
+					</div>
+					
+					<div class="checkbox">
+						<input id="is-private" name="is_private" type="checkbox">
+						<label for="is-private">Make this room private</label>
+					</div>
+					
+					<div class="actions">
+						<a href="{% url 'home' %}" class="btn secondary">Cancel</a>
+						<button type="submit" class="btn primary">Create Room</button>
+					</div>
+				</form>
+			</div>
+		</div>
+	</main>
+{% endblock %}

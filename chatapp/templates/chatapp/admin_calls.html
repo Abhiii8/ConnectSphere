@@ -1,0 +1,30 @@
+{% extends 'chatapp/admin_base.html' %}
+{% block title %}Calls • Admin{% endblock %}
+{% block content %}
+<div class="card">
+    <h2 style="margin-top:0;">Recent Calls</h2>
+    <table style="width:100%; border-collapse:collapse;">
+        <thead>
+            <tr>
+                <th style="text-align:left; border-bottom:1px solid #e9ecef; padding:8px;">Type</th>
+                <th style="text-align:left; border-bottom:1px solid #e9ecef; padding:8px;">Conversation</th>
+                <th style="text-align:left; border-bottom:1px solid #e9ecef; padding:8px;">Started</th>
+                <th style="text-align:left; border-bottom:1px solid #e9ecef; padding:8px;">Ended</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in calls %}
+            <tr>
+                <td style="padding:8px; border-bottom:1px solid #e9ecef;">{{ c.call_type|capfirst }}</td>
+                <td style="padding:8px; border-bottom:1px solid #e9ecef;">{{ c.conversation.title|default:c.conversation.slug }}</td>
+                <td style="padding:8px; border-bottom:1px solid #e9ecef;">{{ c.started_at|date:'M d, Y H:i' }}</td>
+                <td style="padding:8px; border-bottom:1px solid #e9ecef;">{{ c.ended_at|default:'—' }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" style="padding:12px;">No calls found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+

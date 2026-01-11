@@ -1,0 +1,62 @@
+{% extends 'chatapp/base.html' %}
+{% load static %}
+
+{% block title %}Delete File{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Delete File
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning" role="alert">
+                        <strong>Warning!</strong> This action cannot be undone. The file will be permanently deleted from the server.
+                    </div>
+
+                    <div class="file-info mb-4">
+                        <div class="d-flex align-items-center">
+                            <div class="me-3">
+                                {% if file_share.is_image %}
+                                    <i class="fas fa-image fa-3x text-primary"></i>
+                                {% elif file_share.is_video %}
+                                    <i class="fas fa-video fa-3x text-danger"></i>
+                                {% elif file_share.is_audio %}
+                                    <i class="fas fa-music fa-3x text-success"></i>
+                                {% elif file_share.is_document %}
+                                    <i class="fas fa-file-alt fa-3x text-info"></i>
+                                {% elif file_share.file_type == 'archive' %}
+                                    <i class="fas fa-file-archive fa-3x text-warning"></i>
+                                {% else %}
+                                    <i class="fas fa-file fa-3x text-secondary"></i>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <h5 class="mb-1">{{ file_share.original_filename }}</h5>
+                                <p class="text-muted mb-1">{{ file_share.file_size_human }} • {{ file_share.get_file_type_display }}</p>
+                                <small class="text-muted">Uploaded {{ file_share.created_at|date:"M d, Y" }}</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'file_detail' file_share.id %}" class="btn btn-secondary me-md-2">
+                                <i class="fas fa-arrow-left me-1"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-trash me-1"></i>Delete File
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

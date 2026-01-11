@@ -1,0 +1,35 @@
+{% extends "admin/index.html" %}
+{% load i18n admin_urls static %}
+
+{% block app_list %}
+    {{ block.super }}
+
+    {% if custom_tools %}
+    <div class="app-connectsphere module">
+        <table>
+            <caption>
+                <a href="#" class="section" title="{% translate 'ConnectSphere Tools' %}">
+                    {% translate 'ConnectSphere Custom Tools' %}
+                </a>
+            </caption>
+            {% for tool in custom_tools %}
+            <tr class="model-{{ tool.name|slugify }}">
+                <th scope="row">
+                    <a href="{{ tool.url }}" class="changelink">
+                        {% translate tool.name %}
+                    </a>
+                </th>
+                <td>
+                    <a href="{{ tool.url }}" class="addlink">
+                        {% translate 'Open' %}
+                    </a>
+                </td>
+                <td>
+                    <small class="help">{{ tool.description }}</small>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    {% endif %}
+{% endblock %}

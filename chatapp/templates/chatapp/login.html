@@ -1,0 +1,193 @@
+{% extends 'chatapp/base.html' %}
+{% load static %}
+
+{% block content %}
+	<main class="page">
+		<section class="auth">
+			<div class="branding">
+				<img class="logo" src="{% static 'chatapp/CS3.png' %}" alt="Project logo">
+				<h2 class="app-name">ConnectSphere</h2>
+				<h1 class="brand-title">Welcome</h1>
+				<p class="brand-subtitle">Sign in to continue or create a new account</p>
+			</div>
+
+			<div class="card" role="region" aria-labelledby="auth-tabs">
+				{% if messages %}
+				<ul class="messages">
+					{% for message in messages %}
+						{% if message.tags == 'success' %}
+						<!-- iOS-style popup will be shown via JavaScript -->
+						{% else %}
+						<li class="message {{ message.tags }}">{{ message }}</li>
+						{% endif %}
+					{% endfor %}
+				</ul>
+				{% endif %}
+				<div id="auth-tabs" class="tabs" role="tablist" aria-label="Authentication Tabs">
+					<button class="tab active" role="tab" aria-selected="true" aria-controls="login-panel" id="login-tab">Login</button>
+					<button class="tab" role="tab" aria-selected="false" aria-controls="signup-panel" id="signup-tab">Sign Up</button>
+				</div>
+
+				<!-- Login Panel -->
+				<form id="login-panel" class="panel active" role="tabpanel" aria-labelledby="login-tab" method="post" action="" novalidate>
+					{% csrf_token %}
+					<div class="field">
+						<label for="login-email">Email</label>
+						<input id="login-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+					</div>
+					<div class="field">
+						<label for="login-password">Password</label>
+						<input id="login-password" name="password" type="password" placeholder="••••••••" autocomplete="current-password" required>
+					</div>
+					<div class="actions">
+						<button type="submit" class="btn primary">Login</button>
+						<a href="#" class="link subtle">Forgot password?</a>
+					</div>
+				</form>
+
+				<!-- Signup Panel -->
+				<form id="signup-panel" class="panel" role="tabpanel" aria-labelledby="signup-tab" method="post" action="{% url 'register' %}" novalidate>
+					{% csrf_token %}
+					<div class="grid grid-2">
+						<div class="field">
+							<label for="signup-first-name">First name</label>
+							<input id="signup-first-name" name="firstName" type="text" placeholder="Abhi" autocomplete="given-name" required>
+						</div>
+						<div class="field">
+							<label for="signup-last-name">Last name</label>
+							<input id="signup-last-name" name="lastName" type="text" placeholder="Patel" autocomplete="family-name" required>
+						</div>
+					</div>
+					<div class="field">
+						<label for="signup-email">Email</label>
+						<input id="signup-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+					</div>
+					<div class="grid grid-2">
+						<div class="field">
+							<label for="signup-password">Password</label>
+							<input id="signup-password" name="password" type="password" placeholder="Create a password" autocomplete="new-password" minlength="8" required>
+						</div>
+						<div class="field">
+							<label for="signup-confirm">Confirm password</label>
+							<input id="signup-confirm" name="confirm" type="password" placeholder="Repeat password" autocomplete="new-password" minlength="8" required>
+						</div>
+					</div>
+					<div class="checkbox">
+						<input id="terms" name="terms" type="checkbox" required>
+						<label for="terms">I agree to the <a href="#" class="link">Terms</a> and <a href="#" class="link">Privacy Policy</a></label>
+					</div>
+					<div class="actions">
+						<button type="submit" class="btn primary">Create account</button>
+					</div>
+				</form>
+			</div>
+
+			<div class="theme-switch">
+				<input type="checkbox" id="theme-toggle" class="theme-switch-input" aria-label="Toggle dark/light theme">
+				<label for="theme-toggle" class="theme-switch-label">
+					<span class="theme-switch-track"></span>
+					<span class="theme-icon sun" aria-hidden="true">
+						<svg viewBox="0 0 24 24" width="18" height="18" fill="none" xmlns="http://www.w3.org/2000/svg">
+							<circle cx="12" cy="12" r="4.5" fill="currentColor"/>
+							<g stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+								<path d="M12 2.5v3"/>
+								<path d="M12 18.5v3"/>
+								<path d="M2.5 12h3"/>
+								<path d="M18.5 12h3"/>
+								<path d="M5.2 5.2l2.1 2.1"/>
+								<path d="M16.7 16.7l2.1 2.1"/>
+								<path d="M18.8 5.2l-2.1 2.1"/>
+								<path d="M7.3 16.7l-2.1 2.1"/>
+							</g>
+						</svg>
+					</span>
+					<span class="theme-icon moon" aria-hidden="true">
+						<svg viewBox="0 0 24 24" width="18" height="18" fill="none" xmlns="http://www.w3.org/2000/svg">
+							<path d="M20.8 15.3A8.5 8.5 0 1 1 11 3.2a7 7 0 1 0 9.8 12.1z" fill="currentColor"/>
+						</svg>
+					</span>
+					<span class="theme-switch-thumb"></span>
+				</label>
+			</div>
+		</section>
+	</main>
+{% endblock %}
+
+{% block scripts %}
+	<script>
+	(function(){
+		const THEME_KEY = 'theme';
+		const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+		const savedTheme = localStorage.getItem(THEME_KEY);
+		const initialTheme = savedTheme || (prefersLight ? 'light' : 'dark');
+		document.documentElement.setAttribute('data-theme', initialTheme);
+		const themeToggle = document.getElementById('theme-toggle');
+		themeToggle.checked = initialTheme === 'dark';
+		themeToggle.addEventListener('change', () => {
+			const next = themeToggle.checked ? 'dark' : 'light';
+			document.documentElement.setAttribute('data-theme', next);
+			localStorage.setItem(THEME_KEY, next);
+		});
+
+		const loginTab = document.getElementById('login-tab');
+		const signupTab = document.getElementById('signup-tab');
+		const loginPanel = document.getElementById('login-panel');
+		const signupPanel = document.getElementById('signup-panel');
+
+		function activate(tab){
+			const isLogin = tab === 'login';
+			loginTab.classList.toggle('active', isLogin);
+			loginTab.setAttribute('aria-selected', String(isLogin));
+			signupTab.classList.toggle('active', !isLogin);
+			signupTab.setAttribute('aria-selected', String(!isLogin));
+			loginPanel.classList.toggle('active', isLogin);
+			signupPanel.classList.toggle('active', !isLogin);
+		}
+
+		loginTab.addEventListener('click', () => activate('login'));
+		signupTab.addEventListener('click', () => activate('signup'));
+
+		// iOS-style popup for success messages
+		function showIOSPopup(message, title = 'Success!') {
+			// Remove any existing popup
+			const existingPopup = document.querySelector('.ios-popup');
+			if (existingPopup) {
+				existingPopup.remove();
+			}
+
+			// Create popup element
+			const popup = document.createElement('div');
+			popup.className = 'ios-popup success auto-hide';
+			popup.innerHTML = `
+				<div class="ios-popup-icon"></div>
+				<div class="ios-popup-title">${title}</div>
+				<div class="ios-popup-message">${message}</div>
+			`;
+
+			// Add to body
+			document.body.appendChild(popup);
+
+			// Auto-remove after animation completes
+			setTimeout(() => {
+				if (popup.parentNode) {
+					popup.remove();
+				}
+			}, 3000);
+		}
+
+		// Check for success messages and show popup
+		{% if messages %}
+			{% for message in messages %}
+				{% if message.tags == 'success' %}
+					// Use setTimeout to ensure DOM is ready
+					setTimeout(() => {
+						showIOSPopup('{{ message|escapejs }}');
+					}, 100);
+				{% endif %}
+			{% endfor %}
+		{% endif %}
+	})();
+	</script>
+{% endblock %}
+
+

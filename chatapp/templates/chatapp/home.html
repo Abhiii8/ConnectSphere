@@ -1,0 +1,426 @@
+{% extends 'chatapp/base.html' %}
+{% load static %}
+
+{% block title %}ConnectSphere - Home{% endblock %}
+
+{% block extra_css %}
+<style>
+.logout-btn {
+    background: #dc2626 !important;
+    color: white !important;
+}
+
+.logout-btn:hover {
+    background: #b91c1c !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(220, 38, 38, 0.3);
+}
+
+/* Credit section styles */
+.ios-credit {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.9) !important;
+    text-align: center;
+    flex-wrap: wrap;
+    position: fixed !important;
+    bottom: 370px !important;
+    right: 20px !important;
+    background: rgba(0, 0, 0, 0.7);
+    border-radius: 10px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    width: 290px;
+    padding: 15px 20px;
+    z-index: 1000;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.credit-icon {
+    color: #667eea !important;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.credit-title {
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.8) !important;
+}
+
+.credit-names {
+    font-weight: 700;
+    color: #667eea !important;
+    font-size: 16px;
+}
+
+.credit-sep {
+    color: rgba(255, 255, 255, 0.6) !important;
+    font-weight: 500;
+}
+
+.credit-tagline {
+    font-style: italic;
+    color: rgba(255, 255, 255, 0.7) !important;
+}
+
+.credit-app {
+    font-weight: 700;
+    color: #60a5fa !important;
+    font-size: 16px;
+}
+/* Header button bar alignment */
+.chats-header{ display:flex; align-items:center; justify-content:space-between; }
+.chats-header .header-actions{ display:flex; gap:8px; align-items:center; flex-shrink:0; }
+.chats-header .header-actions .action-btn.modern-btn{ width:36px; height:36px; padding:0; display:inline-flex; align-items:center; justify-content:center; }
+.chats-header .user-profile{ display:flex; align-items:center; gap:12px; flex:1 1 auto; }
+.chats-header .user-profile .user-avatar{ width:36px; height:36px; flex:0 0 36px; border-radius:50%; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+.chats-header .user-profile .user-avatar img{ width:100%; height:100%; object-fit:cover; border-radius:50%; }
+</style>
+{% endblock %}
+
+{% block content %}
+	<main class="page" style="margin: 0; padding: 0; height: 100vh; overflow: hidden;">
+		<div class="whatsapp-container" style="height: 100vh; width: 100vw; margin: 0; padding: 0;">
+			<!-- Left Sidebar - Chats List -->
+			<div class="chats-sidebar">
+				<!-- Header -->
+				<div class="chats-header">
+					<div class="user-profile">
+						<div class="user-avatar">
+							{% if profile.avatar %}
+								<img src="{{ profile.avatar.url }}" alt="{{ user.username }}">
+							{% else %}
+								{{ user.username|first|upper }}
+							{% endif %}
+						</div>
+						<div class="user-info">
+							<h3>{{ user.username }}</h3>
+						</div>
+					</div>
+					<div class="header-actions">
+						<button class="action-btn modern-btn" title="New chat" id="new-chat-btn">
+							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+								<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h7"/>
+								<path d="M15 3h6v6"/>
+								<path d="M21 3l-7 7"/>
+							</svg>
+						</button>
+						<button class="action-btn modern-btn" title="New group" onclick="window.location.href='{% url 'create_group' %}'">
+							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+								<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+								<circle cx="12" cy="7" r="4"/>
+								<path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+								<path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+							</svg>
+						</button>
+						<button class="action-btn modern-btn" title="Profile" onclick="window.location.href='{% url 'profile' %}'">
+							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+								<path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4z"></path>
+								<path d="M12 14c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"></path>
+							</svg>
+						</button>
+						{% if user.is_staff %}
+						<button class="action-btn modern-btn" title="Go to Admin" onclick="window.location.href='/admin/'">
+							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+								<path d="M3 3v18h18"/>
+								<path d="M7 13h3v6H7zM12 9h3v10h-3zM17 5h3v14h-3z"/>
+							</svg>
+						</button>
+						<button class="action-btn modern-btn" title="System Statistics" onclick="window.location.href='{% url 'system_stats' %}'">
+							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+								<path d="M3 3v18h18"></path>
+								<path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"></path>
+							</svg>
+						</button>
+						{% endif %}
+						<button class="action-btn modern-btn logout-btn" title="Logout" onclick="window.location.href='{% url 'logout' %}'">
+							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+								<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+								<polyline points="16,17 21,12 16,7"></polyline>
+								<line x1="21" y1="12" x2="9" y2="12"></line>
+							</svg>
+						</button>
+					</div>
+				</div>
+
+				<!-- Search Bar -->
+				<div class="search-container">
+					<div class="search-box">
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+							<circle cx="11" cy="11" r="8"></circle>
+							<path d="M21 21l-4.35-4.35"></path>
+						</svg>
+						<input type="text" placeholder="Search or start new chat" disabled>
+					</div>
+				</div>
+
+				<!-- Chats List -->
+				<div class="chats-list">
+					{% if rooms %}
+						{% for room_data in rooms %}
+							<div class="chat-item" onclick="window.location.href='{% url 'chat_room' room_data.room.slug %}'">
+								<div class="chat-avatar">
+									<div class="avatar-circle">
+										{% if room_data.room.avatar_url %}
+											<img src="{{ room_data.room.avatar_url }}" alt="{{ room_data.room.display }}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;"/>
+										{% else %}
+											{{ room_data.room.display|default:room_data.room.slug|first|upper }}
+										{% endif %}
+									</div>
+								</div>
+								<div class="chat-details">
+									<div class="chat-header">
+										<h4 style="text-decoration:none">{{ room_data.room.display|default:room_data.room.slug }}</h4>
+										<span class="chat-time">
+											{% if room_data.last_message %}
+												{{ room_data.last_message.time_formatted }}
+											{% endif %}
+										</span>
+									</div>
+									<div class="chat-preview">
+										<p>
+											{% if room_data.last_message %}
+												{{ room_data.last_message.content|truncatechars:30 }}
+											{% else %}
+												No messages yet
+											{% endif %}
+										</p>
+										{% if room_data.unread_count > 0 %}
+											<span class="unread-count">{{ room_data.unread_count }}</span>
+										{% endif %}
+									</div>
+								</div>
+							</div>
+						{% endfor %}
+					{% else %}
+						<div class="no-chats">
+							<div class="no-chats-icon">
+								<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+									<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+								</svg>
+							</div>
+							<h3>No chats yet</h3>
+							<p>Start a conversation by creating or joining a room</p>
+						</div>
+					{% endif %}
+				</div>
+			</div>
+
+			<!-- Right Side - Chat Area or Welcome -->
+			<div class="chat-area">
+				<div class="welcome-screen">
+					<div class="welcome-content">
+						<div class="welcome-icon">
+							<svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+								<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+								<path d="M13 8H7"></path>
+								<path d="M17 12H7"></path>
+							</svg>
+						</div>
+						<h1>ConnectSphere</h1>
+						<p>Connect with friends and colleagues through secure, real-time messaging, voice & video calls, and file sharing.<br>Experience seamless communication with our modern chat platform featuring WebRTC calling and advanced admin tools.</p>
+						
+						<div class="features-grid">
+							<div class="feature-card completed">
+								<div class="feature-icon">
+									<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+										<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+										<path d="M13 8H7"></path>
+										<path d="M17 12H7"></path>
+									</svg>
+								</div>
+								<div class="feature-content">
+									<h4>Real-time Chat</h4>
+									<p>WebSocket messaging & notifications</p>
+									<div class="feature-status">
+										<span class="status-badge completed">Completed</span>
+									</div>
+								</div>
+							</div>
+							<div class="feature-card completed">
+								<div class="feature-icon">
+									<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+										<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+									</svg>
+								</div>
+								<div class="feature-content">
+									<h4>Voice & Video Calls</h4>
+									<p>WebRTC calling system</p>
+									<div class="feature-status">
+										<span class="status-badge completed">Completed</span>
+									</div>
+								</div>
+							</div>
+							<div class="feature-card completed">
+								<div class="feature-icon">
+									<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+										<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+										<polyline points="14,2 14,8 20,8"></polyline>
+										<line x1="16" y1="13" x2="8" y2="13"></line>
+										<line x1="16" y1="17" x2="8" y2="17"></line>
+										<polyline points="10,9 9,9 8,9"></polyline>
+									</svg>
+								</div>
+								<div class="feature-content">
+									<h4>File Sharing</h4>
+									<p>Upload & share files securely</p>
+									<div class="feature-status">
+										<span class="status-badge completed">Completed</span>
+									</div>
+								</div>
+							</div>
+							<div class="feature-card completed">
+								<div class="feature-icon">
+									<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+										<path d="M3 3v18h18"></path>
+										<path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"></path>
+									</svg>
+								</div>
+								<div class="feature-content">
+									<h4>Admin Dashboard</h4>
+									<p>User management & analytics</p>
+									<div class="feature-status">
+										<span class="status-badge completed">Completed</span>
+									</div>
+								</div>
+							</div>
+						</div>
+						<!-- Credits (Signature line) -->
+						<div class="ios-credit" aria-label="Project credits">
+							<span class="credit-icon" aria-hidden="true">✦</span>
+							<span class="credit-title">Brought to life by</span>
+							<span class="credit-names">Abhi Patel &amp; Divy Darji</span>
+							<span class="credit-sep">—</span>
+							<span class="credit-tagline">minds behind</span>
+							<span class="credit-app">ConnectSphere</span>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		
+		<!-- Theme Toggle -->
+		<div class="theme-switch">
+			<input type="checkbox" id="theme-toggle" class="theme-switch-input" aria-label="Toggle dark/light theme">
+			<label for="theme-toggle" class="theme-switch-label">
+				<span class="theme-switch-track"></span>
+				<span class="theme-icon sun" aria-hidden="true">
+					<svg viewBox="0 0 24 24" width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg">
+						<circle cx="12" cy="12" r="4" fill="currentColor"/>
+						<g stroke="currentColor" stroke-width="2" stroke-linecap="round">
+							<path d="M12 2v2"/>
+							<path d="M12 20v2"/>
+							<path d="M2 12h2"/>
+							<path d="M20 12h2"/>
+							<path d="M5.6 5.6l1.4 1.4"/>
+							<path d="M17 17l1.4 1.4"/>
+							<path d="M18.4 5.6l-1.4 1.4"/>
+							<path d="M6.4 18.4l-1.4 1.4"/>
+						</g>
+					</svg>
+				</span>
+				<span class="theme-icon moon" aria-hidden="true">
+					<svg viewBox="0 0 24 24" width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg">
+						<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="currentColor"/>
+					</svg>
+				</span>
+				<span class="theme-switch-thumb"></span>
+			</label>
+		</div>
+		
+		<!-- New Chat Modal -->
+		<div id="new-chat-modal" class="modal" style="display:none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+			<div class="modal-card" style="background: var(--card-bg, #0f172a); color: var(--text, #e2e8f0); border-radius: 12px; width: 360px; max-width: 90vw; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+				<div class="modal-header" style="display:flex; align-items:center; justify-content: space-between; margin-bottom: 12px;">
+					<h3 style="margin:0; font-size: 18px;">Start new chat</h3>
+					<button id="new-chat-close" class="btn-icon" aria-label="Close" style="background: transparent; border: 0; color: inherit; cursor: pointer;">
+						✕
+					</button>
+				</div>
+				<div class="modal-body">
+					<label for="new-chat-username" style="display:block; font-size: 12px; opacity: .8; margin-bottom: 6px;">Username</label>
+					<input id="new-chat-username" type="text" placeholder="Enter username" style="width:100%; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.04); color: inherit; outline: none;" />
+					<p id="new-chat-error" style="color:#ef4444; font-size:12px; margin:8px 0 0; display:none;">Please enter a username</p>
+				</div>
+				<div class="modal-actions" style="display:flex; gap: 8px; justify-content: flex-end; margin-top: 16px;">
+					<button id="new-chat-cancel" class="btn secondary" type="button">Cancel</button>
+					<button id="new-chat-start" class="btn primary" type="button">Start chat</button>
+				</div>
+			</div>
+		</div>
+	</main>
+{% endblock %}
+
+{% block scripts %}
+	<script>
+	(function(){
+		function onReady(fn){ if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', fn); } else { fn(); } }
+		onReady(function(){
+			// Theme toggle functionality
+			const THEME_KEY = 'theme';
+			const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+			const savedTheme = localStorage.getItem(THEME_KEY);
+			const initialTheme = savedTheme || (prefersLight ? 'light' : 'dark');
+			document.documentElement.setAttribute('data-theme', initialTheme);
+			const themeToggle = document.getElementById('theme-toggle');
+			if (themeToggle){
+				themeToggle.checked = initialTheme === 'dark';
+				themeToggle.addEventListener('change', () => {
+					const next = themeToggle.checked ? 'dark' : 'light';
+					document.documentElement.setAttribute('data-theme', next);
+					localStorage.setItem(THEME_KEY, next);
+				});
+			}
+
+			// New chat modal
+			const newChatBtn = document.getElementById('new-chat-btn');
+			const newChatModal = document.getElementById('new-chat-modal');
+			const newChatClose = document.getElementById('new-chat-close');
+			const newChatCancel = document.getElementById('new-chat-cancel');
+			const newChatStart = document.getElementById('new-chat-start');
+			const newChatUsername = document.getElementById('new-chat-username');
+			const newChatError = document.getElementById('new-chat-error');
+
+			function openNewChat(){ if(newChatModal){ newChatModal.style.display = 'flex'; newChatUsername && (newChatUsername.value=''); newChatError && (newChatError.style.display='none'); setTimeout(()=>newChatUsername && newChatUsername.focus(), 0);} }
+			function closeNewChat(){ if(newChatModal){ newChatModal.style.display = 'none'; } }
+			function startNewChat(){
+				const val = newChatUsername ? newChatUsername.value : '';
+				const username = (val || '').trim();
+				if (!username){ if(newChatError){ newChatError.style.display = 'block'; } return; }
+				window.location.assign(`/dm/${encodeURIComponent(username)}/`);
+			}
+
+			newChatBtn && newChatBtn.addEventListener('click', openNewChat);
+			newChatClose && newChatClose.addEventListener('click', closeNewChat);
+			newChatCancel && newChatCancel.addEventListener('click', closeNewChat);
+			newChatStart && newChatStart.addEventListener('click', startNewChat);
+			newChatUsername && newChatUsername.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); startNewChat(); }});
+			newChatModal && newChatModal.addEventListener('click', (e)=>{ if(e.target===newChatModal){ closeNewChat(); }});
+
+			// WebSocket connection for real-time unread count updates
+			const protocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
+			const homeSocket = new WebSocket(protocol + window.location.host + '/ws/home/');
+			
+			homeSocket.onopen = function() {
+				console.log('Home WebSocket connected');
+			};
+			
+			homeSocket.onmessage = function(e) {
+				const data = JSON.parse(e.data);
+				if (data.type === 'unread_update') {
+					// Refresh the page to update unread counts
+					// In a more sophisticated implementation, we could update specific counts
+					location.reload();
+				}
+			};
+			
+			homeSocket.onclose = function() {
+				console.log('Home WebSocket disconnected');
+			};
+		});
+	})();
+	</script>
+{% endblock %}

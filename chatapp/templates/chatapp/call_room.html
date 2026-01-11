@@ -1,0 +1,569 @@
+{% extends 'chatapp/base.html' %}
+{% load static %}
+
+{% block title %}Call Room - {{ call.call_id }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .call-container {
+        height: 100vh;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .call-header {
+        background: rgba(0, 0, 0, 0.3);
+        color: white;
+        padding: 1rem;
+        text-align: center;
+        backdrop-filter: blur(10px);
+    }
+
+    .call-info {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+    }
+
+    .call-type-badge {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+    }
+
+    .video-container {
+        flex: 1;
+        display: flex;
+        position: relative;
+        background: #000;
+    }
+
+    .remote-video-container {
+        flex: 1;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .remote-video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 10px;
+    }
+
+    .local-video-container {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        width: 200px;
+        height: 150px;
+        border-radius: 10px;
+        overflow: hidden;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .local-video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .call-controls {
+        background: rgba(0, 0, 0, 0.5);
+        padding: 2rem;
+        display: flex;
+        justify-content: center;
+        gap: 2rem;
+        backdrop-filter: blur(10px);
+    }
+
+    .control-btn {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .control-btn:hover {
+        transform: scale(1.1);
+    }
+
+    .answer-btn {
+        background: #4CAF50;
+        color: white;
+    }
+
+    .decline-btn {
+        background: #f44336;
+        color: white;
+    }
+
+    .end-btn {
+        background: #f44336;
+        color: white;
+    }
+
+    .mute-btn {
+        background: #ff9800;
+        color: white;
+    }
+
+    .mute-btn.active {
+        background: #f44336;
+    }
+
+    .video-btn {
+        background: #2196F3;
+        color: white;
+    }
+
+    .video-btn.active {
+        background: #f44336;
+    }
+
+    .participants-list {
+        position: absolute;
+        top: 80px;
+        left: 20px;
+        background: rgba(0, 0, 0, 0.7);
+        color: white;
+        padding: 1rem;
+        border-radius: 10px;
+        backdrop-filter: blur(10px);
+        max-width: 300px;
+    }
+
+    .participant-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .participant-item:last-child {
+        border-bottom: none;
+    }
+
+    .status-indicator {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #4CAF50;
+    }
+
+    .status-indicator.disconnected {
+        background: #f44336;
+    }
+
+    .call-status {
+        text-align: center;
+        color: white;
+        font-size: 1.2rem;
+        margin: 1rem 0;
+    }
+
+    .call-timer {
+        font-family: 'Courier New', monospace;
+        font-size: 1.5rem;
+        font-weight: bold;
+    }
+
+    @media (max-width: 768px) {
+        .local-video-container {
+            width: 150px;
+            height: 100px;
+            top: 10px;
+            right: 10px;
+        }
+        
+        .call-controls {
+            padding: 1rem;
+            gap: 1rem;
+        }
+        
+        .control-btn {
+            width: 50px;
+            height: 50px;
+            font-size: 1.2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="call-container">
+    <div class="call-header">
+        <div class="call-info">
+            <h2>
+                {% if call.receiver %}
+                    {{ call.receiver.username }}
+                {% elif call.conversation %}
+                    {{ call.conversation.title|default:call.conversation.slug }}
+                {% elif call.room %}
+                    {{ call.room.name }}
+                {% endif %}
+            </h2>
+            <div class="call-type-badge">
+                {% if call.call_type == 'video' %}
+                    📹 Video Call
+                {% else %}
+                    📞 Voice Call
+                {% endif %}
+            </div>
+        </div>
+        <div class="call-timer" id="callTimer">00:00</div>
+    </div>
+
+    <div class="video-container">
+        <div class="remote-video-container">
+            <video id="remoteVideo" class="remote-video" autoplay playsinline></video>
+            <div class="call-status" id="callStatus">
+                {% if call.status == 'initiated' %}
+                    Calling...
+                {% elif call.status == 'ringing' %}
+                    Ringing...
+                {% elif call.status == 'active' %}
+                    Connected
+                {% endif %}
+            </div>
+        </div>
+        
+        {% if call.call_type == 'video' %}
+        <div class="local-video-container">
+            <video id="localVideo" class="local-video" autoplay playsinline muted></video>
+        </div>
+        {% endif %}
+
+        <div class="participants-list">
+            <h4>Participants</h4>
+            <div id="participantsList">
+                <div class="participant-item">
+                    <div class="status-indicator"></div>
+                    <span>{{ user.username }} (You)</span>
+                </div>
+                {% for participant in other_participants %}
+                <div class="participant-item">
+                    <div class="status-indicator" id="status-{{ participant.user.id }}"></div>
+                    <span>{{ participant.user.username }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="call-controls">
+        {% if call.status == 'initiated' or call.status == 'ringing' %}
+            <button class="control-btn answer-btn" id="answerBtn" onclick="answerCall()">
+                📞
+            </button>
+            <button class="control-btn decline-btn" id="declineBtn" onclick="declineCall()">
+                📵
+            </button>
+        {% else %}
+            <button class="control-btn mute-btn" id="muteBtn" onclick="toggleMute()">
+                🎤
+            </button>
+            {% if call.call_type == 'video' %}
+            <button class="control-btn video-btn" id="videoBtn" onclick="toggleVideo()">
+                📹
+            </button>
+            {% endif %}
+            <button class="control-btn end-btn" id="endBtn" onclick="endCall()">
+                📵
+            </button>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    const callId = '{{ call.call_id }}';
+    const callType = '{{ call.call_type }}';
+    const isVideoCall = callType === 'video';
+    
+    let localStream = null;
+    let remoteStream = null;
+    let peerConnection = null;
+    let callStartTime = null;
+    let callTimer = null;
+    let isMuted = false;
+    let isVideoEnabled = true;
+    
+    // WebRTC configuration
+    const configuration = {
+        iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' }
+        ]
+    };
+
+    // WebSocket connection for signaling
+    const callSocket = new WebSocket(
+        'ws://' + window.location.host + '/ws/calls/'
+    );
+
+    callSocket.onmessage = function(e) {
+        const data = JSON.parse(e.data);
+        handleSignalingMessage(data);
+    };
+
+    callSocket.onopen = function(e) {
+        console.log('Call WebSocket connected');
+        // Join the call
+        callSocket.send(JSON.stringify({
+            type: 'call_join',
+            call_id: callId
+        }));
+    };
+
+    function handleSignalingMessage(data) {
+        switch(data.type) {
+            case 'call_answer':
+                handleCallAnswer(data);
+                break;
+            case 'ice_candidate':
+                handleIceCandidate(data);
+                break;
+            case 'call_end':
+                handleCallEnd(data);
+                break;
+            case 'user_joined':
+                handleUserJoined(data);
+                break;
+            case 'user_left':
+                handleUserLeft(data);
+                break;
+        }
+    }
+
+    async function initializeCall() {
+        try {
+            // Get user media
+            const constraints = {
+                audio: true,
+                video: isVideoCall
+            };
+            
+            localStream = await navigator.mediaDevices.getUserMedia(constraints);
+            
+            if (isVideoCall) {
+                document.getElementById('localVideo').srcObject = localStream;
+            }
+            
+            // Create peer connection
+            peerConnection = new RTCPeerConnection(configuration);
+            
+            // Add local stream to peer connection
+            localStream.getTracks().forEach(track => {
+                peerConnection.addTrack(track, localStream);
+            });
+            
+            // Handle remote stream
+            peerConnection.ontrack = function(event) {
+                remoteStream = event.streams[0];
+                document.getElementById('remoteVideo').srcObject = remoteStream;
+            };
+            
+            // Handle ICE candidates
+            peerConnection.onicecandidate = function(event) {
+                if (event.candidate) {
+                    callSocket.send(JSON.stringify({
+                        type: 'call_ice_candidate',
+                        call_id: callId,
+                        candidate: event.candidate
+                    }));
+                }
+            };
+            
+            // Start call timer
+            startCallTimer();
+            
+        } catch (error) {
+            console.error('Error initializing call:', error);
+            alert('Error accessing camera/microphone. Please check permissions.');
+        }
+    }
+
+    function handleCallAnswer(data) {
+        document.getElementById('callStatus').textContent = 'Connected';
+        updateCallControls();
+    }
+
+    function handleIceCandidate(data) {
+        if (peerConnection) {
+            peerConnection.addIceCandidate(new RTCIceCandidate(data.candidate));
+        }
+    }
+
+    function handleCallEnd(data) {
+        endCall();
+    }
+
+    function handleUserJoined(data) {
+        // Add user to participants list
+        const participantsList = document.getElementById('participantsList');
+        const participantItem = document.createElement('div');
+        participantItem.className = 'participant-item';
+        participantItem.innerHTML = `
+            <div class="status-indicator" id="status-${data.user_id}"></div>
+            <span>${data.user}</span>
+        `;
+        participantsList.appendChild(participantItem);
+    }
+
+    function handleUserLeft(data) {
+        // Remove user from participants list
+        const statusElement = document.getElementById(`status-${data.user_id}`);
+        if (statusElement) {
+            statusElement.parentElement.remove();
+        }
+    }
+
+    async function answerCall() {
+        try {
+            await initializeCall();
+            
+            // Send answer to other participants
+            callSocket.send(JSON.stringify({
+                type: 'call_answer',
+                call_id: callId,
+                answerer: '{{ user.username }}'
+            }));
+            
+            // Update UI
+            document.getElementById('callStatus').textContent = 'Connected';
+            updateCallControls();
+            
+        } catch (error) {
+            console.error('Error answering call:', error);
+        }
+    }
+
+    function declineCall() {
+        callSocket.send(JSON.stringify({
+            type: 'call_end',
+            call_id: callId
+        }));
+        
+        // Redirect to home
+        window.location.href = '/home/';
+    }
+
+    function endCall() {
+        callSocket.send(JSON.stringify({
+            type: 'call_end',
+            call_id: callId
+        }));
+        
+        // Stop local stream
+        if (localStream) {
+            localStream.getTracks().forEach(track => track.stop());
+        }
+        
+        // Close peer connection
+        if (peerConnection) {
+            peerConnection.close();
+        }
+        
+        // Stop timer
+        if (callTimer) {
+            clearInterval(callTimer);
+        }
+        
+        // Redirect to home
+        window.location.href = '/home/';
+    }
+
+    function toggleMute() {
+        if (localStream) {
+            const audioTrack = localStream.getAudioTracks()[0];
+            if (audioTrack) {
+                audioTrack.enabled = !audioTrack.enabled;
+                isMuted = !audioTrack.enabled;
+                
+                const muteBtn = document.getElementById('muteBtn');
+                muteBtn.classList.toggle('active', isMuted);
+                muteBtn.textContent = isMuted ? '🔇' : '🎤';
+            }
+        }
+    }
+
+    function toggleVideo() {
+        if (localStream) {
+            const videoTrack = localStream.getVideoTracks()[0];
+            if (videoTrack) {
+                videoTrack.enabled = !videoTrack.enabled;
+                isVideoEnabled = videoTrack.enabled;
+                
+                const videoBtn = document.getElementById('videoBtn');
+                videoBtn.classList.toggle('active', !isVideoEnabled);
+                videoBtn.textContent = isVideoEnabled ? '📹' : '📷';
+            }
+        }
+    }
+
+    function updateCallControls() {
+        // Hide answer/decline buttons, show call controls
+        document.getElementById('answerBtn').style.display = 'none';
+        document.getElementById('declineBtn').style.display = 'none';
+        document.getElementById('muteBtn').style.display = 'inline-flex';
+        document.getElementById('endBtn').style.display = 'inline-flex';
+        if (isVideoCall) {
+            document.getElementById('videoBtn').style.display = 'inline-flex';
+        }
+    }
+
+    function startCallTimer() {
+        callStartTime = new Date();
+        callTimer = setInterval(updateCallTimer, 1000);
+    }
+
+    function updateCallTimer() {
+        if (callStartTime) {
+            const now = new Date();
+            const elapsed = Math.floor((now - callStartTime) / 1000);
+            const minutes = Math.floor(elapsed / 60);
+            const seconds = elapsed % 60;
+            document.getElementById('callTimer').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+    }
+
+    // Initialize call when page loads
+    window.addEventListener('load', function() {
+        // Always initialize call for the caller
+        if ('{{ call.caller.username }}' === '{{ user.username }}') {
+            // Caller - start the call immediately
+            initializeCall();
+        } else {
+            // Receiver - wait for call to be answered
+            document.getElementById('callStatus').textContent = 'Waiting for answer...';
+        }
+    });
+
+    // Handle page unload
+    window.addEventListener('beforeunload', function() {
+        if (callSocket) {
+            callSocket.send(JSON.stringify({
+                type: 'call_leave',
+                call_id: callId
+            }));
+        }
+    });
+</script>
+{% endblock %}

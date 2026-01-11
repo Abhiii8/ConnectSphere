@@ -1,0 +1,465 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls static admin_modify %}
+
+{% block title %}Global Message Search | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">{% translate 'Home' %}</a>
+    &rsaquo; <span>{% translate 'Global Message Search' %}</span>
+</div>
+{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+    /* Modern Dark Theme Variables */
+    :root {
+        --primary-bg: #0f1419;
+        --secondary-bg: #1a1f2e;
+        --card-bg: #252d3a;
+        --accent-blue: #3b82f6;
+        --accent-purple: #8b5cf6;
+        --accent-green: #10b981;
+        --accent-orange: #f59e0b;
+        --accent-red: #ef4444;
+        --text-primary: #f8fafc;
+        --text-secondary: #cbd5e1;
+        --text-muted: #94a3b8;
+        --border-color: #334155;
+        --shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Override admin dark theme */
+    body {
+        background: var(--primary-bg) !important;
+        color: var(--text-primary) !important;
+    }
+    
+    /* TEST: Very obvious styling to confirm template is loaded */
+    #content-main {
+        background: linear-gradient(45deg, #ff0000, #00ff00, #0000ff) !important;
+        padding: 20px !important;
+        border: 10px solid yellow !important;
+    }
+
+    #content-main {
+        background: var(--primary-bg);
+        padding: 0;
+    }
+
+    /* Header Styling */
+    .page-header {
+        background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+        padding: 2rem;
+        margin: -1rem -1rem 2rem -1rem;
+        border-radius: 0 0 20px 20px;
+        box-shadow: var(--shadow);
+    }
+
+    .page-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin: 0;
+        color: white;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .page-subtitle {
+        font-size: 1.1rem;
+        margin: 0.5rem 0 0 0;
+        color: rgba(255,255,255,0.9);
+        font-weight: 300;
+    }
+
+    /* Search Form Styling */
+    .search-form {
+        background: var(--card-bg);
+        padding: 2rem;
+        border-radius: 16px;
+        margin-bottom: 2rem;
+        border: 1px solid var(--border-color);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(10px);
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-group label {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: var(--text-primary);
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .form-group input, .form-group select {
+        background: var(--secondary-bg);
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        color: var(--text-primary);
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-group input:focus, .form-group select:focus {
+        outline: none;
+        border-color: var(--accent-blue);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        transform: translateY(-1px);
+    }
+
+    .form-group input::placeholder {
+        color: var(--text-muted);
+    }
+
+    .button-group {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        margin-top: 1.5rem;
+    }
+
+    .btn {
+        padding: 0.75rem 2rem;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+        color: white;
+        box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+    }
+
+    .btn-secondary {
+        background: var(--secondary-bg);
+        color: var(--text-secondary);
+        border: 2px solid var(--border-color);
+    }
+
+    .btn-secondary:hover {
+        background: var(--border-color);
+        color: var(--text-primary);
+    }
+
+    /* Search Stats */
+    .search-stats {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(59, 130, 246, 0.1));
+        border: 1px solid rgba(16, 185, 129, 0.2);
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+        backdrop-filter: blur(10px);
+    }
+
+    .search-stats strong {
+        color: var(--accent-green);
+        font-size: 1.1rem;
+    }
+
+    /* Message Cards */
+    .message-item {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        box-shadow: var(--shadow);
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+    }
+
+    .message-item:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+        border-color: var(--accent-blue);
+    }
+
+    .message-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .message-sender {
+        font-weight: 700;
+        color: var(--accent-blue);
+        font-size: 1.1rem;
+    }
+
+    .message-meta {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        font-weight: 500;
+    }
+
+    .message-type {
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+    }
+
+    .message-type.text { background: rgba(16, 185, 129, 0.2); color: var(--accent-green); }
+    .message-type.file { background: rgba(245, 158, 11, 0.2); color: var(--accent-orange); }
+    .message-type.image { background: rgba(59, 130, 246, 0.2); color: var(--accent-blue); }
+    .message-type.video { background: rgba(139, 92, 246, 0.2); color: var(--accent-purple); }
+    .message-type.audio { background: rgba(236, 72, 153, 0.2); color: #ec4899; }
+    .message-type.system { background: rgba(239, 68, 68, 0.2); color: var(--accent-red); }
+
+    .message-content {
+        margin: 1rem 0;
+        line-height: 1.6;
+        color: var(--text-primary);
+        font-size: 1rem;
+    }
+
+    .message-room {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        margin-top: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .room-type {
+        background: var(--secondary-bg);
+        padding: 0.25rem 0.5rem;
+        border-radius: 6px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
+
+    /* Pagination */
+    .pagination {
+        margin-top: 2rem;
+        text-align: center;
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .pagination a, .pagination span {
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--border-color);
+        text-decoration: none;
+        color: var(--text-primary);
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        background: var(--card-bg);
+    }
+
+    .pagination .current {
+        background: var(--accent-blue);
+        color: white;
+        border-color: var(--accent-blue);
+        box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+    }
+
+    .pagination a:hover {
+        background: var(--accent-blue);
+        color: white;
+        transform: translateY(-1px);
+    }
+
+    /* No Results */
+    .no-results {
+        text-align: center;
+        padding: 3rem;
+        color: var(--text-muted);
+        font-style: italic;
+        font-size: 1.1rem;
+    }
+
+    /* Instructions */
+    .instructions {
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.1));
+        border: 1px solid rgba(59, 130, 246, 0.2);
+        padding: 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+    }
+
+    .instructions strong {
+        color: var(--accent-blue);
+        font-size: 1.1rem;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .button-group {
+            flex-direction: column;
+        }
+        
+        .page-title {
+            font-size: 2rem;
+        }
+        
+        .message-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+    }
+
+    /* Loading Animation */
+    .loading {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid rgba(255,255,255,.3);
+        border-radius: 50%;
+        border-top-color: #fff;
+        animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- DEBUG: Custom template loaded -->
+<div id="content-main">
+    <!-- Modern Header -->
+    <div class="page-header">
+        <h1 class="page-title">🔍 CUSTOM TEMPLATE LOADED - Global Message Search</h1>
+        <p class="page-subtitle">Search across all chat messages in the system with advanced filters</p>
+    </div>
+
+    <!-- Modern Search Form -->
+    <form method="get" class="search-form">
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="id_q">Search Text</label>
+                <input type="text" name="q" id="id_q" value="{{ query }}" placeholder="Enter message content to search...">
+            </div>
+            <div class="form-group">
+                <label for="id_type">Message Type</label>
+                <select name="type" id="id_type">
+                    {% for value, label in message_types %}
+                        <option value="{{ value }}" {% if message_type == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="id_sender">Sender</label>
+                <input type="text" name="sender" id="id_sender" value="{{ sender }}" placeholder="Username...">
+            </div>
+            <div class="form-group">
+                <label for="id_date_from">From Date</label>
+                <input type="date" name="date_from" id="id_date_from" value="{{ date_from }}">
+            </div>
+            <div class="form-group">
+                <label for="id_date_to">To Date</label>
+                <input type="date" name="date_to" id="id_date_to" value="{{ date_to }}">
+            </div>
+        </div>
+        <div class="button-group">
+            <button type="submit" class="btn btn-primary">
+                🔍 Search Messages
+            </button>
+            {% if has_filters %}
+                <a href="{% url 'admin:message_search' %}" class="btn btn-secondary">Clear Filters</a>
+            {% endif %}
+        </div>
+    </form>
+
+    {% if has_filters %}
+        <div class="search-stats">
+            <strong>🎯 Search Results:</strong> {{ total_results }} message{{ total_results|pluralize }} found
+            {% if query %}for "{{ query }}"{% endif %}
+        </div>
+
+        <div class="search-results">
+            {% if page_obj %}
+                {% for message in page_obj %}
+                    <div class="message-item">
+                        <div class="message-header">
+                            <div>
+                                <span class="message-sender">👤 {{ message.sender }}</span>
+                                <span class="message-type {{ message.message_type }}">{{ message.message_type }}</span>
+                            </div>
+                            <div class="message-meta">
+                                🕒 {{ message.created_at|date:"M d, Y H:i" }}
+                            </div>
+                        </div>
+                        <div class="message-content">
+                            {{ message.content|truncatewords:50 }}
+                        </div>
+                        <div class="message-room">
+                            🏠 Room: {{ message.room_name }}
+                            <span class="room-type">{{ message.room_type }}</span>
+                        </div>
+                    </div>
+                {% endfor %}
+
+                {% if page_obj.has_other_pages %}
+                    <div class="pagination">
+                        {% if page_obj.has_previous %}
+                            <a href="?{% if query %}q={{ query }}&{% endif %}{% if message_type %}type={{ message_type }}&{% endif %}{% if sender %}sender={{ sender }}&{% endif %}{% if date_from %}date_from={{ date_from }}&{% endif %}{% if date_to %}date_to={{ date_to }}&{% endif %}page=1">&laquo; First</a>
+                            <a href="?{% if query %}q={{ query }}&{% endif %}{% if message_type %}type={{ message_type }}&{% endif %}{% if sender %}sender={{ sender }}&{% endif %}{% if date_from %}date_from={{ date_from }}&{% endif %}{% if date_to %}date_to={{ date_to }}&{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
+                        {% endif %}
+
+                        <span class="current">
+                            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                        </span>
+
+                        {% if page_obj.has_next %}
+                            <a href="?{% if query %}q={{ query }}&{% endif %}{% if message_type %}type={{ message_type }}&{% endif %}{% if sender %}sender={{ sender }}&{% endif %}{% if date_from %}date_from={{ date_from }}&{% endif %}{% if date_to %}date_to={{ date_to }}&{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+                            <a href="?{% if query %}q={{ query }}&{% endif %}{% if message_type %}type={{ message_type }}&{% endif %}{% if sender %}sender={{ sender }}&{% endif %}{% if date_from %}date_from={{ date_from }}&{% endif %}{% if date_to %}date_to={{ date_to }}&{% endif %}page={{ page_obj.paginator.num_pages }}">Last &raquo;</a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="no-results">
+                    No messages found matching your search criteria.
+                </div>
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="instructions">
+            <strong>💡 Instructions:</strong> Use the search form above to find messages across all chat rooms and conversations. You can search by content, message type, sender, or date range. The search supports partial matches and is case-insensitive.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

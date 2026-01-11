@@ -1,0 +1,43 @@
+{% extends 'chatapp/admin_base.html' %}
+{% block title %}Admin Dashboard • ConnectSphere{% endblock %}
+{% block content %}
+    <style>
+        /* v2 tiles */
+        .qa{ display:inline-block; min-width:200px; text-align:center; box-shadow:0 2px 6px rgba(0,0,0,.06); }
+        .qa:hover{ filter:brightness(.95); }
+    </style>
+    <div class="card" style="margin-bottom:16px;">
+        <h2 style="margin:0 0 10px;">Overview</h2>
+        <div class="grid">
+            <div class="card"><div>Users</div><div class="stat">{{ user_count }}</div></div>
+            <div class="card"><div>Conversations</div><div class="stat">{{ convo_count }}</div></div>
+            <div class="card"><div>Messages</div><div class="stat">{{ message_count }}</div></div>
+            <div class="card"><div>Files</div><div class="stat">{{ file_count }}</div></div>
+            <div class="card"><div>Calls</div><div class="stat">{{ call_count }}</div></div>
+        </div>
+    </div>
+    <div class="grid">
+        <div class="card">
+            <h2 style="margin-top:0;">Quick Actions</h2>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px;">
+                <a href="/admin/users/" class="qa" style="text-decoration:none; background:#0d6efd; color:#fff; padding:12px 14px; border-radius:10px;">Manage Users</a>
+                <a href="/admin/message-search/" class="qa" style="text-decoration:none; background:#6f42c1; color:#fff; padding:12px 14px; border-radius:10px;">Global Message Search</a>
+                <a href="/admin/conversations/" class="qa" style="text-decoration:none; background:#198754; color:#fff; padding:12px 14px; border-radius:10px;">Conversations</a>
+                <a href="/admin/messages/" class="qa" style="text-decoration:none; background:#0dcaf0; color:#042c32; padding:12px 14px; border-radius:10px;">Messages</a>
+                <a href="/admin/files/" class="qa" style="text-decoration:none; background:#fd7e14; color:#1b1109; padding:12px 14px; border-radius:10px;">Files</a>
+                <a href="/admin/calls/" class="qa" style="text-decoration:none; background:#20c997; color:#06231d; padding:12px 14px; border-radius:10px;">Calls</a>
+                <a href="/admin/stats/" class="qa" style="text-decoration:none; background:#6610f2; color:#fff; padding:12px 14px; border-radius:10px;">System Stats</a>
+            </div>
+        </div>
+        <div class="card">
+            <h2 style="margin-top:0;">Help</h2>
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+                <a href="/docs/PROJECT_DOCUMENTATION.html" style="text-decoration:none; border:1px solid #e9ecef; padding:10px 12px; border-radius:10px;">Project Index</a>
+                <a href="/admin/" style="text-decoration:none; border:1px solid #e9ecef; padding:10px 12px; border-radius:10px;">Refresh Dashboard</a>
+                <a href="/home/" style="text-decoration:none; border:1px solid #e9ecef; padding:10px 12px; border-radius:10px;">Back to App</a>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+

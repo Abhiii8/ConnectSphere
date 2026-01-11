@@ -1,0 +1,131 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls static %}
+
+{% block title %}Global Message Search | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">{% translate 'Home' %}</a>
+    &rsaquo; <span>{% translate 'Global Message Search' %}</span>
+</div>
+{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+    /* AGGRESSIVE OVERRIDE - FORCE WHITE THEME */
+    * { background: #ffffff !important; color: #000000 !important; }
+    body, html { background: #ffffff !important; color: #000000 !important; }
+    #content-main { background: #ffffff !important; color: #000000 !important; }
+    .page-header { background: #ffffff !important; color: #000000 !important; }
+    .search-form { background: #ffffff !important; color: #000000 !important; }
+    .instructions { background: #ffffff !important; color: #000000 !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- TEST: This should be WHITE background -->
+<div style="background: #ffffff !important; color: #000000 !important; padding: 20px !important; min-height: 100vh !important;">
+    <h1 style="color: #000000 !important; background: #ffffff !important; padding: 20px !important; border: 2px solid #007bff !important;">✅ SUCCESS: Clean White Theme Loaded!</h1>
+    
+    <!-- Professional Header -->
+    <div style="background: #ffffff !important; padding: 2rem !important; margin: 20px 0 !important; border-bottom: 3px solid #007bff !important; box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;">
+        <h1 style="font-size: 2rem !important; font-weight: 600 !important; margin: 0 !important; color: #212529 !important;">🔍 Global Message Search</h1>
+        <p style="font-size: 1rem !important; margin: 0.75rem 0 0 0 !important; color: #6c757d !important;">Search across all chat messages in the system with advanced filters</p>
+    </div>
+
+    <!-- Professional Search Form -->
+    <form method="get" class="search-form" style="background: #ffffff !important; padding: 2rem !important; border-radius: 12px !important; margin-bottom: 2rem !important; border: 1px solid #dee2e6 !important; box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;">
+        <div class="form-grid" style="display: grid !important; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)) !important; gap: 1.5rem !important; margin-bottom: 1.5rem !important;">
+            <div class="form-group" style="display: flex !important; flex-direction: column !important;">
+                <label for="id_q" style="font-weight: 500 !important; margin-bottom: 0.5rem !important; color: #212529 !important; font-size: 0.9rem !important;">Search Text</label>
+                <input type="text" name="q" id="id_q" value="{{ query }}" placeholder="Enter message content to search..." style="background: #ffffff !important; border: 1px solid #dee2e6 !important; border-radius: 8px !important; padding: 0.75rem 1rem !important; color: #212529 !important; font-size: 0.95rem !important;">
+            </div>
+            <div class="form-group" style="display: flex !important; flex-direction: column !important;">
+                <label for="id_type" style="font-weight: 500 !important; margin-bottom: 0.5rem !important; color: #212529 !important; font-size: 0.9rem !important;">Message Type</label>
+                <select name="type" id="id_type" style="background: #ffffff !important; border: 1px solid #dee2e6 !important; border-radius: 8px !important; padding: 0.75rem 1rem !important; color: #212529 !important; font-size: 0.95rem !important;">
+                    {% for value, label in message_types %}
+                        <option value="{{ value }}" {% if message_type == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group" style="display: flex !important; flex-direction: column !important;">
+                <label for="id_sender" style="font-weight: 500 !important; margin-bottom: 0.5rem !important; color: #212529 !important; font-size: 0.9rem !important;">Sender</label>
+                <input type="text" name="sender" id="id_sender" value="{{ sender }}" placeholder="Username..." style="background: #ffffff !important; border: 1px solid #dee2e6 !important; border-radius: 8px !important; padding: 0.75rem 1rem !important; color: #212529 !important; font-size: 0.95rem !important;">
+            </div>
+            <div class="form-group" style="display: flex !important; flex-direction: column !important;">
+                <label for="id_date_from" style="font-weight: 500 !important; margin-bottom: 0.5rem !important; color: #212529 !important; font-size: 0.9rem !important;">From Date</label>
+                <input type="date" name="date_from" id="id_date_from" value="{{ date_from }}" style="background: #ffffff !important; border: 1px solid #dee2e6 !important; border-radius: 8px !important; padding: 0.75rem 1rem !important; color: #212529 !important; font-size: 0.95rem !important;">
+            </div>
+            <div class="form-group" style="display: flex !important; flex-direction: column !important;">
+                <label for="id_date_to" style="font-weight: 500 !important; margin-bottom: 0.5rem !important; color: #212529 !important; font-size: 0.9rem !important;">To Date</label>
+                <input type="date" name="date_to" id="id_date_to" value="{{ date_to }}" style="background: #ffffff !important; border: 1px solid #dee2e6 !important; border-radius: 8px !important; padding: 0.75rem 1rem !important; color: #212529 !important; font-size: 0.95rem !important;">
+            </div>
+        </div>
+        <div class="button-group" style="display: flex !important; gap: 1rem !important; justify-content: center !important; margin-top: 1.5rem !important;">
+            <button type="submit" class="btn btn-primary" style="background: #007bff !important; color: white !important; border: 1px solid #007bff !important; border-radius: 8px !important; padding: 0.75rem 1.5rem !important; font-weight: 500 !important; font-size: 0.95rem !important; cursor: pointer !important;">
+                🔍 Search Messages
+            </button>
+            {% if has_filters %}
+                <a href="{% url 'admin:message_search' %}" class="btn btn-secondary" style="background: #ffffff !important; color: #6c757d !important; border: 1px solid #dee2e6 !important; border-radius: 8px !important; padding: 0.75rem 1.5rem !important; font-weight: 500 !important; font-size: 0.95rem !important; text-decoration: none !important;">Clear Filters</a>
+            {% endif %}
+        </div>
+    </form>
+
+    {% if has_filters %}
+        <div class="search-stats" style="background: #e7f3ff !important; border: 1px solid #b3d9ff !important; padding: 1rem 1.5rem !important; border-radius: 8px !important; margin-bottom: 1.5rem !important;">
+            <strong style="color: #007bff !important; font-size: 1rem !important;">Search Results:</strong> {{ total_results }} message{{ total_results|pluralize }} found
+            {% if query %}for "{{ query }}"{% endif %}
+        </div>
+
+        <div class="search-results">
+            {% if page_obj %}
+                {% for message in page_obj %}
+                    <div class="message-item" style="background: #ffffff !important; border: 1px solid #dee2e6 !important; border-radius: 8px !important; padding: 1.25rem !important; margin-bottom: 1rem !important; box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;">
+                        <div class="message-header" style="display: flex !important; justify-content: space-between !important; align-items: center !important; margin-bottom: 1rem !important; padding-bottom: 1rem !important; border-bottom: 1px solid #e9ecef !important;">
+                            <div>
+                                <span class="message-sender" style="font-weight: 600 !important; color: #212529 !important; font-size: 1rem !important;">{{ message.sender }}</span>
+                                <span class="message-type {{ message.message_type }}" style="padding: 0.25rem 0.5rem !important; border-radius: 4px !important; font-size: 0.75rem !important; text-transform: uppercase !important; font-weight: 500 !important; letter-spacing: 0.5px !important; margin-left: 0.5rem !important; background: #d4edda !important; color: #28a745 !important;">{{ message.message_type }}</span>
+                            </div>
+                            <div class="message-meta" style="font-size: 0.85rem !important; color: #6c757d !important; font-weight: 400 !important;">
+                                {{ message.created_at|date:"M d, Y H:i" }}
+                            </div>
+                        </div>
+                        <div class="message-content" style="margin: 1rem 0 !important; line-height: 1.6 !important; color: #212529 !important; font-size: 0.95rem !important;">
+                            {{ message.content|truncatewords:50 }}
+                        </div>
+                        <div class="message-room" style="font-size: 0.85rem !important; color: #6c757d !important; margin-top: 0.75rem !important; display: flex !important; align-items: center !important; gap: 0.5rem !important;">
+                            Room: {{ message.room_name }}
+                            <span class="room-type" style="background: #f8f9fa !important; padding: 0.25rem 0.5rem !important; border-radius: 4px !important; font-size: 0.7rem !important; font-weight: 500 !important; color: #6c757d !important;">{{ message.room_type }}</span>
+                        </div>
+                    </div>
+                {% endfor %}
+
+                {% if page_obj.has_other_pages %}
+                    <div class="pagination" style="margin-top: 2rem !important; text-align: center !important; display: flex !important; justify-content: center !important; gap: 0.5rem !important;">
+                        {% if page_obj.has_previous %}
+                            <a href="?{% if query %}q={{ query }}&{% endif %}{% if message_type %}type={{ message_type }}&{% endif %}{% if sender %}sender={{ sender }}&{% endif %}{% if date_from %}date_from={{ date_from }}&{% endif %}{% if date_to %}date_to={{ date_to }}&{% endif %}page=1" style="padding: 0.75rem 1rem !important; border: 1px solid #dee2e6 !important; text-decoration: none !important; color: #212529 !important; border-radius: 8px !important; background: #ffffff !important;">&laquo; First</a>
+                            <a href="?{% if query %}q={{ query }}&{% endif %}{% if message_type %}type={{ message_type }}&{% endif %}{% if sender %}sender={{ sender }}&{% endif %}{% if date_from %}date_from={{ date_from }}&{% endif %}{% if date_to %}date_to={{ date_to }}&{% endif %}page={{ page_obj.previous_page_number }}" class="prev" style="padding: 0.75rem 1rem !important; border: 1px solid #dee2e6 !important; text-decoration: none !important; color: #212529 !important; border-radius: 8px !important; background: #ffffff !important;">&lsaquo; Prev</a>
+                        {% endif %}
+                        <span class="current" style="padding: 0.75rem 1rem !important; border: 1px solid #007bff !important; background: #007bff !important; color: white !important; border-radius: 8px !important;">
+                            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}.
+                        </span>
+                        {% if page_obj.has_next %}
+                            <a href="?{% if query %}q={{ query }}&{% endif %}{% if message_type %}type={{ message_type }}&{% endif %}{% if sender %}sender={{ sender }}&{% endif %}{% if date_from %}date_from={{ date_from }}&{% endif %}{% if date_to %}date_to={{ date_to }}&{% endif %}page={{ page_obj.next_page_number }}" class="next" style="padding: 0.75rem 1rem !important; border: 1px solid #dee2e6 !important; text-decoration: none !important; color: #212529 !important; border-radius: 8px !important; background: #ffffff !important;">Next &rsaquo;</a>
+                            <a href="?{% if query %}q={{ query }}&{% endif %}{% if message_type %}type={{ message_type }}&{% endif %}{% if sender %}sender={{ sender }}&{% endif %}{% if date_from %}date_from={{ date_from }}&{% endif %}{% if date_to %}date_to={{ date_to }}&{% endif %}page={{ page_obj.paginator.num_pages }}" style="padding: 0.75rem 1rem !important; border: 1px solid #dee2e6 !important; text-decoration: none !important; color: #212529 !important; border-radius: 8px !important; background: #ffffff !important;">Last &raquo;</a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="no-results" style="text-align: center !important; padding: 3rem !important; color: #adb5bd !important; font-style: italic !important; font-size: 1rem !important;">
+                    No messages found matching your search criteria.
+                </div>
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="instructions" style="background: #e7f3ff !important; border: 1px solid #b3d9ff !important; padding: 1.5rem !important; border-radius: 8px !important; margin-bottom: 1.5rem !important; color: #212529 !important;">
+            <strong style="color: #007bff !important; font-size: 1rem !important;">Instructions:</strong> Use the search form above to find messages across all chat rooms and conversations. You can search by content, message type, sender, or date range. The search supports partial matches and is case-insensitive.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

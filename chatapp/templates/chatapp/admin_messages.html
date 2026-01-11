@@ -1,0 +1,30 @@
+{% extends 'chatapp/admin_base.html' %}
+{% block title %}Messages • Admin{% endblock %}
+{% block content %}
+<div class="card">
+    <h2 style="margin-top:0;">Recent Messages</h2>
+    <table style="width:100%; border-collapse:collapse;">
+        <thead>
+            <tr>
+                <th style="text-align:left; border-bottom:1px solid #e9ecef; padding:8px;">Sender</th>
+                <th style="text-align:left; border-bottom:1px solid #e9ecef; padding:8px;">Conversation</th>
+                <th style="text-align:left; border-bottom:1px solid #e9ecef; padding:8px;">Content</th>
+                <th style="text-align:left; border-bottom:1px solid #e9ecef; padding:8px;">When</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for m in messages %}
+            <tr>
+                <td style="padding:8px; border-bottom:1px solid #e9ecef;">{{ m.sender.username }}</td>
+                <td style="padding:8px; border-bottom:1px solid #e9ecef;">{{ m.conversation.title|default:m.conversation.slug }}</td>
+                <td style="padding:8px; border-bottom:1px solid #e9ecef;">{{ m.content|truncatechars:80 }}</td>
+                <td style="padding:8px; border-bottom:1px solid #e9ecef;">{{ m.created_at|date:'M d, Y H:i' }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" style="padding:12px;">No messages found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+

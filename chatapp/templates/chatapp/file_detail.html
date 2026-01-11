@@ -1,0 +1,232 @@
+{% extends 'chatapp/base.html' %}
+{% load static %}
+
+{% block title %}{{ file_share.original_filename }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 sidebar">
+            <div class="d-flex flex-column flex-shrink-0 p-3">
+                <h5 class="text-white">File Details</h5>
+                <hr class="text-white">
+                <ul class="nav nav-pills flex-column mb-auto">
+                    <li class="nav-item">
+                        <a href="{% url 'home' %}" class="nav-link text-white">
+                            <i class="fas fa-home me-2"></i>Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{% url 'file_list' %}" class="nav-link text-white">
+                            <i class="fas fa-folder me-2"></i>All Files
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{% url 'upload_file' %}" class="nav-link text-white">
+                            <i class="fas fa-upload me-2"></i>Upload File
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Main content -->
+        <div class="col-md-9 col-lg-10 main-content">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">{{ file_share.original_filename }}</h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <div class="btn-group me-2">
+                        <a href="{% url 'download_file' file_share.id %}" class="btn btn-sm btn-success">
+                            <i class="fas fa-download me-1"></i>Download
+                        </a>
+                        {% if can_edit %}
+                            <a href="{% url 'delete_file' file_share.id %}" class="btn btn-sm btn-danger" 
+                               onclick="return confirm('Are you sure you want to delete this file?')">
+                                <i class="fas fa-trash me-1"></i>Delete
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- File Preview -->
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">File Preview</h5>
+                        </div>
+                        <div class="card-body text-center">
+                            {% if file_share.is_image %}
+                                <img src="{{ file_share.file.url }}" class="img-fluid" alt="{{ file_share.original_filename }}" 
+                                     style="max-height: 400px;">
+                            {% elif file_share.is_video %}
+                                <video controls class="w-100" style="max-height: 400px;">
+                                    <source src="{{ file_share.file.url }}" type="{{ file_share.mime_type }}">
+                                    Your browser does not support the video tag.
+                                </video>
+                            {% elif file_share.is_audio %}
+                                <audio controls class="w-100">
+                                    <source src="{{ file_share.file.url }}" type="{{ file_share.mime_type }}">
+                                    Your browser does not support the audio tag.
+                                </audio>
+                            {% else %}
+                                <div class="file-preview-placeholder">
+                                    {% if file_share.file_type == 'document' %}
+                                        <i class="fas fa-file-alt fa-5x text-info"></i>
+                                    {% elif file_share.file_type == 'archive' %}
+                                        <i class="fas fa-file-archive fa-5x text-warning"></i>
+                                    {% else %}
+                                        <i class="fas fa-file fa-5x text-secondary"></i>
+                                    {% endif %}
+                                    <p class="mt-3 text-muted">Preview not available for this file type</p>
+                                    <a href="{% url 'download_file' file_share.id %}" class="btn btn-primary">
+                                        <i class="fas fa-download me-1"></i>Download to View
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- File Information -->
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">File Information</h5>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>Filename:</strong></td>
+                                    <td>{{ file_share.original_filename }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>File Type:</strong></td>
+                                    <td>
+                                        <span class="badge bg-{% if file_share.is_image %}primary{% elif file_share.is_video %}danger{% elif file_share.is_audio %}success{% elif file_share.is_document %}info{% elif file_share.file_type == 'archive' %}warning{% else %}secondary{% endif %}">
+                                            {{ file_share.get_file_type_display }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>File Size:</strong></td>
+                                    <td>{{ file_share.file_size_human }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>MIME Type:</strong></td>
+                                    <td>{{ file_share.mime_type }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Uploaded By:</strong></td>
+                                    <td>{{ file_share.uploaded_by.username }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Upload Date:</strong></td>
+                                    <td>{{ file_share.created_at|date:"F d, Y H:i" }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Downloads:</strong></td>
+                                    <td>{{ file_share.download_count }}</td>
+                                </tr>
+                                {% if file_share.shared_in_conversation %}
+                                    <tr>
+                                        <td><strong>Shared In:</strong></td>
+                                        <td>
+                                            <a href="{% url 'chat_room' room_name=file_share.shared_in_conversation.slug %}" class="text-decoration-none">
+                                                {{ file_share.shared_in_conversation.title|default:file_share.shared_in_conversation.slug }}
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% elif file_share.shared_in_room %}
+                                    <tr>
+                                        <td><strong>Shared In:</strong></td>
+                                        <td>
+                                            <a href="{% url 'chat_room' room_name=file_share.shared_in_room.name %}" class="text-decoration-none">
+                                                {{ file_share.shared_in_room.name }}
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                            </table>
+
+                            {% if file_share.description %}
+                                <div class="mt-3">
+                                    <h6>Description:</h6>
+                                    <p class="text-muted">{{ file_share.description }}</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comments Section -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Comments ({{ comments.count }})</h5>
+                        </div>
+                        <div class="card-body">
+                            <!-- Add Comment Form -->
+                            <form method="post" class="mb-4">
+                                {% csrf_token %}
+                                <div class="input-group">
+                                    {{ comment_form.comment }}
+                                    <button class="btn btn-primary" type="submit">
+                                        <i class="fas fa-comment me-1"></i>Add Comment
+                                    </button>
+                                </div>
+                            </form>
+
+                            <!-- Comments List -->
+                            {% if comments %}
+                                <div class="comments-list">
+                                    {% for comment in comments %}
+                                        <div class="comment-item border-bottom pb-3 mb-3">
+                                            <div class="d-flex justify-content-between align-items-start">
+                                                <div>
+                                                    <strong>{{ comment.user.username }}</strong>
+                                                    <small class="text-muted ms-2">{{ comment.created_at|date:"M d, Y H:i" }}</small>
+                                                </div>
+                                            </div>
+                                            <p class="mt-2 mb-0">{{ comment.comment }}</p>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <p class="text-muted text-center py-3">No comments yet. Be the first to comment!</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+.sidebar {
+    background-color: #343a40;
+    min-height: 100vh;
+}
+
+.main-content {
+    padding-left: 0;
+}
+
+.file-preview-placeholder {
+    padding: 2rem;
+}
+
+.comment-item:last-child {
+    border-bottom: none !important;
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+}
+</style>
+{% endblock %}

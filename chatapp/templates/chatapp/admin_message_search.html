@@ -1,0 +1,67 @@
+{% extends 'chatapp/admin_base.html' %}
+{% block title %}Message Search • Admin{% endblock %}
+{% block content %}
+<div class="card" style="margin-bottom:16px;">
+    <h2 style="margin-top:0;">Global Message Search</h2>
+    <form method="get" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px;">
+        <input type="text" name="q" placeholder="Search text" value="{{ q }}" style="padding:10px; border:1px solid #e9ecef; border-radius:8px;">
+        <select name="type" style="padding:10px; border:1px solid #e9ecef; border-radius:8px;">
+            <option value="" {% if not message_type %}selected{% endif %}>All types</option>
+            <option value="text" {% if message_type == 'text' %}selected{% endif %}>Text</option>
+            <option value="file" {% if message_type == 'file' %}selected{% endif %}>File</option>
+            <option value="image" {% if message_type == 'image' %}selected{% endif %}>Image</option>
+            <option value="video" {% if message_type == 'video' %}selected{% endif %}>Video</option>
+            <option value="audio" {% if message_type == 'audio' %}selected{% endif %}>Audio</option>
+            <option value="system" {% if message_type == 'system' %}selected{% endif %}>System</option>
+        </select>
+        <input type="text" name="sender" placeholder="Sender username" value="{{ sender }}" style="padding:10px; border:1px solid #e9ecef; border-radius:8px;">
+        <input type="date" name="date_from" value="{{ date_from }}" style="padding:10px; border:1px solid #e9ecef; border-radius:8px;">
+        <input type="date" name="date_to" value="{{ date_to }}" style="padding:10px; border:1px solid #e9ecef; border-radius:8px;">
+        <button type="submit" style="padding:10px 14px; background:#0d6efd; color:#fff; border:none; border-radius:8px;">Search</button>
+        <a href="/admin/message-search/" style="padding:10px 14px; background:#6c757d; color:#fff; border-radius:8px; text-decoration:none; display:inline-block;">Clear</a>
+    </form>
+</div>
+
+<div class="card">
+    <div style="margin-bottom:10px;">Results: {{ total }}</div>
+    <table style="width:100%; border-collapse:collapse;">
+        <thead>
+            <tr>
+                <th style="text-align:left; border-bottom:1px solid #e9ecef; padding:8px;">Sender</th>
+                <th style="text-align:left; border-bottom:1px solid #e9ecef; padding:8px;">Type</th>
+                <th style="text-align:left; border-bottom:1px solid #e9ecef; padding:8px;">When</th>
+                <th style="text-align:left; border-bottom:1px solid #e9ecef; padding:8px;">Room</th>
+                <th style="text-align:left; border-bottom:1px solid #e9ecef; padding:8px;">Content</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for m in page_obj %}
+            <tr>
+                <td style="padding:8px; border-bottom:1px solid #e9ecef;">{{ m.sender }}</td>
+                <td style="padding:8px; border-bottom:1px solid #e9ecef;">{{ m.message_type }}</td>
+                <td style="padding:8px; border-bottom:1px solid #e9ecef;">{{ m.created_at|date:'M d, Y H:i' }}</td>
+                <td style="padding:8px; border-bottom:1px solid #e9ecef;">{{ m.room }}</td>
+                <td style="padding:8px; border-bottom:1px solid #e9ecef;">{{ m.text|truncatechars:120 }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" style="padding:12px;">No messages matched your search.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if page_obj.has_other_pages %}
+    <div style="margin-top:12px; display:flex; gap:6px;">
+        {% if page_obj.has_previous %}
+            <a href="?q={{ q }}&type={{ message_type }}&sender={{ sender }}&date_from={{ date_from }}&date_to={{ date_to }}&page=1" style="padding:8px 12px; border:1px solid #e9ecef; border-radius:8px; text-decoration:none;">« First</a>
+            <a href="?q={{ q }}&type={{ message_type }}&sender={{ sender }}&date_from={{ date_from }}&date_to={{ date_to }}&page={{ page_obj.previous_page_number }}" style="padding:8px 12px; border:1px solid #e9ecef; border-radius:8px; text-decoration:none;">‹ Prev</a>
+        {% endif %}
+        <span style="padding:8px 12px; background:#0d6efd; color:#fff; border-radius:8px;">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+            <a href="?q={{ q }}&type={{ message_type }}&sender={{ sender }}&date_from={{ date_from }}&date_to={{ date_to }}&page={{ page_obj.next_page_number }}" style="padding:8px 12px; border:1px solid #e9ecef; border-radius:8px; text-decoration:none;">Next ›</a>
+            <a href="?q={{ q }}&type={{ message_type }}&sender={{ sender }}&date_from={{ date_from }}&date_to={{ date_to }}&page={{ page_obj.paginator.num_pages }}" style="padding:8px 12px; border:1px solid #e9ecef; border-radius:8px; text-decoration:none;">Last »</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+

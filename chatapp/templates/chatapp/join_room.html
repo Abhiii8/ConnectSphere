@@ -1,0 +1,38 @@
+{% extends 'chatapp/base.html' %}
+{% load static %}
+
+{% block title %}Join Room - ConnectSphere{% endblock %}
+
+{% block content %}
+	<main class="page">
+		<div class="auth">
+			<div class="branding">
+				<h1 class="brand-title">Join a Room</h1>
+				<p class="brand-subtitle">Enter a room name to join an existing conversation</p>
+			</div>
+
+			<div class="card">
+				{% if messages %}
+				<ul class="messages">
+					{% for message in messages %}
+					<li class="message {{ message.tags }}">{{ message }}</li>
+					{% endfor %}
+				</ul>
+				{% endif %}
+
+				<form method="post" class="room-form">
+					{% csrf_token %}
+					<div class="field">
+						<label for="room-name">Room Name</label>
+						<input id="room-name" name="room_name" type="text" placeholder="Enter room name to join" required>
+					</div>
+					
+					<div class="actions">
+						<a href="{% url 'home' %}" class="btn secondary">Cancel</a>
+						<button type="submit" class="btn primary">Join Room</button>
+					</div>
+				</form>
+			</div>
+		</div>
+	</main>
+{% endblock %}
